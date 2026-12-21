@@ -98,3 +98,25 @@ assert.strictEqual(
   '../../../../baz'
 );
 assert.strictEqual(path.posix.normalize('foo/bar\\baz'), 'foo/bar\\baz');
+
+// Clean fast-path and edge cases (POSIX and Win32)
+assert.strictEqual(path.posix.normalize('a'), 'a');
+assert.strictEqual(path.posix.normalize('.'), '.');
+assert.strictEqual(path.posix.normalize('/'), '/');
+assert.strictEqual(path.posix.normalize('/a/b'), '/a/b');
+assert.strictEqual(path.posix.normalize('/a/b/'), '/a/b/');
+assert.strictEqual(path.posix.normalize('a/b'), 'a/b');
+assert.strictEqual(path.posix.normalize('a/b/'), 'a/b/');
+assert.strictEqual(path.posix.normalize('a/../b/c'), 'b/c');
+assert.strictEqual(path.posix.normalize('a/../b/c/'), 'b/c/');
+assert.strictEqual(path.win32.normalize('C:\\a\\b'), 'C:\\a\\b');
+assert.strictEqual(path.win32.normalize('C:\\a\\b\\'), 'C:\\a\\b\\');
+assert.strictEqual(path.win32.normalize('C:a\\b'), 'C:a\\b');
+assert.strictEqual(path.win32.normalize('C:\\a\\b/'), 'C:\\a\\b\\');
+assert.strictEqual(path.win32.normalize('C:/a\\b'), 'C:\\a\\b');
+assert.strictEqual(path.win32.normalize('\\a\\b'), '\\a\\b');
+assert.strictEqual(path.win32.normalize('/a\\b'), '\\a\\b');
+assert.strictEqual(path.win32.normalize('a\\..\\b\\c'), 'b\\c');
+assert.strictEqual(path.win32.normalize('COM9.'), '.\\COM9.');
+assert.strictEqual(path.win32.normalize('CON.'), '.\\CON.');
+assert.strictEqual(path.win32.normalize('NUL.'), '.\\NUL.');

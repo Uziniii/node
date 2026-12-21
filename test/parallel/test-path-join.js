@@ -156,3 +156,21 @@ joinTests.forEach((test) => {
   });
 });
 assert.strictEqual(failures.length, 0, failures.join(''));
+
+// Single-arg posix.join validation and fast path
+assert.strictEqual(path.posix.join(''), '.');
+assert.strictEqual(path.posix.join('/a/b'), '/a/b');
+assert.throws(() => path.posix.join(123), { code: 'ERR_INVALID_ARG_TYPE' });
+
+// Win32 reserved device names must not rely on RegExp.prototype[Symbol.replace]
+assert.strictEqual(path.win32.join(':', 'CON:'), ':\\CON:');
+{
+  const origReplace = RegExp.prototype[Symbol.replace];
+  RegExp.prototype[Symbol.replace] = () => 'POLLUTED';
+  try {
+    assert.strictEqual(path.win32.join('a', 'CON:'), 'a\\CON:');
+    assert.strictEqual(path.win32.join('a/b', 'CON:'), 'a\\b\\CON:');
+  } finally {
+    RegExp.prototype[Symbol.replace] = origReplace;
+  }
+}
